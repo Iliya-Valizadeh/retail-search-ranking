@@ -8,6 +8,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas pyarrow numpy lightgbm rank-bm25 pytest ruff
+      - run: pip install pandas pyarrow numpy lightgbm scikit-learn rank-bm25 pytest ruff
       - run: ruff check src tests
       - run: pytest -q tests
