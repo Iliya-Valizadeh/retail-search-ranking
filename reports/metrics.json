@@ -1,0 +1,48 @@
+{
+  "n_train_queries": 3000,
+  "n_test_queries": 2000,
+  "n_test_pairs": 39930,
+  "gains": {
+    "E": 1.0,
+    "S": 0.1,
+    "C": 0.01,
+    "I": 0.0
+  },
+  "k": 10,
+  "models": {
+    "random": {
+      "ndcg10": 0.5826,
+      "ci_low": 0.5726,
+      "ci_high": 0.592
+    },
+    "bm25": {
+      "ndcg10": 0.6925,
+      "ci_low": 0.6838,
+      "ci_high": 0.7022
+    },
+    "embed": {
+      "ndcg10": 0.7067,
+      "ci_low": 0.6979,
+      "ci_high": 0.716
+    },
+    "lgbm": {
+      "ndcg10": 0.7172,
+      "ci_low": 0.7085,
+      "ci_high": 0.7265
+    }
+  },
+  "gap_lgbm_minus_bm25": {
+    "gap": 0.0247,
+    "ci_low": 0.0176,
+    "ci_high": 0.0318
+  },
+  "feature_gain": {
+    "bm25": 5156.2,
+    "embed": 16053.1,
+    "overlap": 3180.1,
+    "query_cover": 4261.4,
+    "title_len": 3247.2,
+    "brand_in_query": 737.6,
+    "has_number_match": 1101.5
+  }
+}
