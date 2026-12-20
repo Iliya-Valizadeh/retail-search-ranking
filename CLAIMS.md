@@ -18,4 +18,4 @@ Every number in the README, with where it comes from. Command: `python src/rank.
 | Bootstrap resamples | 1,000 | `src/rank.py` |
 | Gains E, S, C, I | 1.0, 0.1, 0.01, 0 | `src/rank.py#GAIN` |
 | Products per query, about | 20 | 39,930 pairs over 2,000 queries |
-| Run time | 21 minutes | `reports/run.log`, real 20m39s |
+| Run time | 21 minutes | `time python src/rank.py`, real 20m39s on a Ryzen 3 7320U |
