@@ -26,23 +26,33 @@
       "ci_high": 0.716
     },
     "lgbm": {
-      "ndcg10": 0.7172,
-      "ci_low": 0.7085,
-      "ci_high": 0.7265
+      "ndcg10": 0.721,
+      "ci_low": 0.7122,
+      "ci_high": 0.7302
     }
   },
   "gap_lgbm_minus_bm25": {
-    "gap": 0.0247,
-    "ci_low": 0.0176,
-    "ci_high": 0.0318
+    "gap": 0.0284,
+    "ci_low": 0.0211,
+    "ci_high": 0.0357
+  },
+  "negation_fix": {
+    "n_negation_queries": 164,
+    "ndcg10_before": 0.5538,
+    "ndcg10_after": 0.6007,
+    "gap": 0.0469,
+    "ci_low": 0.0251,
+    "ci_high": 0.0692,
+    "all_queries_before": 0.7172
   },
   "feature_gain": {
-    "bm25": 5156.2,
-    "embed": 16053.1,
-    "overlap": 3180.1,
-    "query_cover": 4261.4,
-    "title_len": 3247.2,
-    "brand_in_query": 737.6,
-    "has_number_match": 1101.5
+    "bm25": 4878.9,
+    "embed": 16072.6,
+    "overlap": 2942.7,
+    "query_cover": 4331.5,
+    "title_len": 3054.9,
+    "brand_in_query": 785.7,
+    "has_number_match": 1117.3,
+    "negated_word_in_title": 559.2
   }
 }

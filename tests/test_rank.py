@@ -76,3 +76,16 @@ def test_lgbm_learns_a_clear_signal():
     m = rank.train_lgbm(df)
     df["lgbm"] = m.predict(df[rank.FEATURES])
     assert rank.per_query_ndcg(df, "lgbm").mean() > 0.95
+
+
+def test_negated_words():
+    assert rank.negated_words("laptop not chromebook") == {"chromebook"}
+    assert rank.negated_words("pcr strips without caps low") == {"caps", "low"}
+    assert rank.negated_words("red drill") == set()
+
+
+def test_negation_feature_flags_excluded_word():
+    df = pd.DataFrame({"query": ["laptop not chromebook"] * 2, "product_title": ["Acer Chromebook 14", "Dell laptop 15"],
+                       "product_brand": ["", ""]})
+    f = rank.text_features(df)
+    assert f.negated_word_in_title.tolist() == [1, 0]

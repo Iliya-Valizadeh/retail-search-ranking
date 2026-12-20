@@ -35,7 +35,10 @@ N_TRAIN_QUERIES = 3000
 N_TEST_QUERIES = 2000
 GAIN = {"E": 1.0, "S": 0.1, "C": 0.01, "I": 0.0}
 TOKEN = re.compile(r"[a-z0-9]+")
-FEATURES = ["bm25", "embed", "overlap", "query_cover", "title_len", "brand_in_query", "has_number_match"]
+BASE_FEATURES = ["bm25", "embed", "overlap", "query_cover", "title_len", "brand_in_query", "has_number_match"]
+FEATURES = BASE_FEATURES + ["negated_word_in_title"]
+NEGATORS = {"not", "without", "no", "non", "except"}
+CACHE = DATA / "scored.parquet"
 
 
 def tokens(text: str) -> list[str]:
@@ -82,6 +85,18 @@ def text_features(df: pd.DataFrame) -> pd.DataFrame:
     nums_q = out["query"].map(lambda s: set(re.findall(r"\d+", str(s))))
     nums_t = out["product_title"].map(lambda s: set(re.findall(r"\d+", str(s))))
     out["has_number_match"] = [int(bool(a & b)) for a, b in zip(nums_q, nums_t)]
+    neg = out["query"].map(negated_words)
+    out["negated_word_in_title"] = [int(bool(n & t)) for n, t in zip(neg, tt)]
+    return out
+
+
+def negated_words(query: str) -> set[str]:
+    """Words the shopper asked to exclude: the one or two words after not, without, no."""
+    t = tokens(query)
+    out: set[str] = set()
+    for i, w in enumerate(t):
+        if w in NEGATORS:
+            out.update(x for x in t[i + 1 : i + 3] if x not in NEGATORS)
     return out
 
 
@@ -140,7 +155,7 @@ def bootstrap(values: np.ndarray, n: int = 1000, seed: int = SEED) -> tuple[floa
     return float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))
 
 
-def train_lgbm(train: pd.DataFrame):
+def train_lgbm(train: pd.DataFrame, features: list[str] | None = None):
     import lightgbm as lgb
 
     train = train.sort_values("query_id")
@@ -150,7 +165,7 @@ def train_lgbm(train: pd.DataFrame):
         objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=31,
         min_child_samples=20, random_state=SEED, verbose=-1,
     )
-    model.fit(train[FEATURES], label, group=groups)
+    model.fit(train[features or FEATURES], label, group=groups)
     return model
 
 
@@ -172,11 +187,17 @@ def failures(test: pd.DataFrame, n: int = 12) -> str:
 
 def main() -> None:
     REPORTS.mkdir(exist_ok=True)
-    df = text_features(load())
-    df["bm25"] = bm25_scores(df, df.drop_duplicates("product_id").product_title.tolist())
-    df["embed"] = embed_scores(df)
+    if CACHE.exists():
+        df = text_features(pd.read_parquet(CACHE))
+    else:
+        df = text_features(load())
+        df["bm25"] = bm25_scores(df, df.drop_duplicates("product_id").product_title.tolist())
+        df["embed"] = embed_scores(df)
+        df.drop(columns=[c for c in df.columns if c in FEATURES and c not in ("bm25", "embed")]).to_parquet(CACHE)
     df["random"] = np.random.default_rng(SEED).random(len(df))
     train, test = df[df.split == "train"].copy(), df[df.split == "test"].copy()
+    base = train_lgbm(train, BASE_FEATURES)
+    test["lgbm_base"] = base.predict(test[BASE_FEATURES])
     model = train_lgbm(train)
     test["lgbm"] = model.predict(test[FEATURES])
 
@@ -191,11 +212,22 @@ def main() -> None:
     diff = (per["lgbm"][common] - per["bm25"][common]).to_numpy()
     lo, hi = bootstrap(diff)
     res["gap_lgbm_minus_bm25"] = {"gap": round(float(diff.mean()), 4), "ci_low": round(lo, 4), "ci_high": round(hi, 4)}
+    neg_q = test.loc[test["query"].map(lambda q: bool(negated_words(q))), "query_id"].unique()
+    nb = per_query_ndcg(test[test.query_id.isin(neg_q)], "lgbm_base")
+    nn = per_query_ndcg(test[test.query_id.isin(neg_q)], "lgbm")
+    d = (nn - nb.reindex(nn.index)).dropna().to_numpy()
+    lo, hi = bootstrap(d) if len(d) else (float("nan"), float("nan"))
+    res["negation_fix"] = {
+        "n_negation_queries": len(d),
+        "ndcg10_before": round(float(nb.mean()), 4), "ndcg10_after": round(float(nn.mean()), 4),
+        "gap": round(float(d.mean()), 4) if len(d) else None, "ci_low": round(lo, 4), "ci_high": round(hi, 4),
+        "all_queries_before": round(float(per_query_ndcg(test, "lgbm_base").mean()), 4),
+    }
     imp = dict(zip(FEATURES, model.booster_.feature_importance("gain").round(1).tolist()))
     res["feature_gain"] = imp
     (REPORTS / "metrics.json").write_text(json.dumps(res, indent=2))
     (REPORTS / "failures.md").write_text(failures(test))
-    print(json.dumps(res["models"]), json.dumps(res["gap_lgbm_minus_bm25"]))
+    print(json.dumps(res["models"]), json.dumps(res["gap_lgbm_minus_bm25"]), json.dumps(res["negation_fix"]))
 
 
 if __name__ == "__main__":

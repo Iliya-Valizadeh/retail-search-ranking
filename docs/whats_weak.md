@@ -7,3 +7,4 @@ Ranked by how much each could change the result.
 3. One sample of 2,000 test queries and one seed. The intervals cover query sampling. They do not cover a different training sample or different LightGBM settings, which I did not tune.
 4. Embeddings use titles only. Descriptions and bullet points were left out to keep the run under half an hour on a laptop.
 5. I do not show that LightGBM beats embeddings alone. Their intervals overlap. Only the gap over keyword match is clear.
+6. The negation rule is crude. It flags the one or two words after "not", "without" or "no", so "no slip mat" would wrongly treat "slip" as excluded. It still helped on fresh queries, but a real system would parse the query properly.

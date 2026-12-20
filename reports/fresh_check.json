@@ -1,0 +1,20 @@
+{
+  "n_fresh_queries": 2000,
+  "overlap_with_first_test_sample": 0,
+  "all": {
+    "n_queries": 2000,
+    "before": 0.7218,
+    "after": 0.7237,
+    "gap": 0.0019,
+    "ci_low": -0.0015,
+    "ci_high": 0.0053
+  },
+  "negation": {
+    "n_queries": 155,
+    "before": 0.5663,
+    "after": 0.6092,
+    "gap": 0.0429,
+    "ci_low": 0.0215,
+    "ci_high": 0.066
+  }
+}

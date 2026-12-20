@@ -13,13 +13,13 @@ Scored on 2,000 held-out queries (39,930 query and product pairs) with NDCG@10. 
 | Random order | 0.583 | 0.573 to 0.592 |
 | Keyword match (BM25) | 0.693 | 0.684 to 0.702 |
 | Sentence embeddings (MiniLM) | 0.707 | 0.698 to 0.716 |
-| LightGBM ranker on all signals | 0.717 | 0.709 to 0.727 |
+| LightGBM ranker on all signals | 0.721 | 0.712 to 0.730 |
 
-The LightGBM ranker beats keyword match by 0.025 per query, and the paired interval (0.018 to 0.032) stays above zero. Its edge over embeddings alone is smaller, and those two intervals overlap, so I do not claim it beats embeddings. Random order already scores 0.583 because most judged products are relevant to the query.
+The LightGBM ranker beats keyword match by 0.028 per query, and the paired interval (0.021 to 0.036) stays above zero. Its edge over embeddings alone is smaller, and those two intervals overlap, so I do not claim it beats embeddings. Random order already scores 0.583 because most judged products are relevant to the query.
 
 ## Where it fails
 
-[reports/failures.md](reports/failures.md) lists the 12 queries ranked worst. I sorted them by hand:
+[reports/failures_before_fix.md](reports/failures_before_fix.md) lists the 12 queries the first ranker got most wrong. I sorted them by hand:
 
 | Pattern | Queries | Example | Fix a search team would try |
 |---|---|---|---|
@@ -31,14 +31,27 @@ The LightGBM ranker beats keyword match by 0.025 per query, and the paired inter
 
 Negation is the largest group. Keyword overlap and embeddings both reward "chromebook" for appearing, even when the shopper asked to exclude it.
 
+## Fixing the biggest failure
+
+I added one feature: does the title contain a word the shopper excluded with "not", "without" or "no"? Then I retrained.
+
+I designed that feature after reading test queries, so scoring it on those same queries would flatter it. I checked it on 2,000 fresh test queries that were never loaded before:
+
+| Queries | Count | Before | After | Change (95% interval) |
+|---|---|---|---|---|
+| With "not", "without" or "no" | 155 | 0.566 | 0.609 | +0.043 (0.022 to 0.066) |
+| All fresh queries | 2,000 | 0.722 | 0.724 | +0.002 (-0.002 to 0.005) |
+
+The fix helps the queries it targets and leaves the rest alone. On the first test sample the same comparison was +0.047 on 164 negation queries. The new worst 12 are in [reports/failures.md](reports/failures.md). "laptop not chromebook" left that list, and "office chair not cover" is still on it.
+
 ## How it works
 
 1. `src/rank.py` loads the English small version of the dataset and samples 3,000 training and 2,000 test queries with a fixed seed.
-2. It scores every pair with BM25 on the title, cosine similarity of [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) embeddings run on my laptop, and five simple text features (word overlap, query coverage, title length, brand in query, matching numbers).
+2. It scores every pair with BM25 on the title, cosine similarity of [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) embeddings run on my laptop, and six simple text features (word overlap, query coverage, title length, brand in query, matching numbers, excluded word in title).
 3. LightGBM with the LambdaRank objective learns to order products from those features on the training queries.
 4. NDCG@10 uses the gains from the dataset paper (Exact 1.0, Substitute 0.1, Complement 0.01, Irrelevant 0). Intervals come from 1,000 bootstrap resamples of queries.
 
-The embedding similarity carries the most weight in the ranker (gain 16,053), about three times keyword match (5,156).
+The embedding similarity carries the most weight in the ranker (gain 16,073), about three times keyword match (4,879).
 
 ## Run it
 
@@ -46,7 +59,8 @@ The embedding similarity carries the most weight in the ranker (gain 16,053), ab
 sh scripts/get_data.sh
 pip install -r requirements.txt
 python src/rank.py
+python src/fresh_check.py
 pytest -q tests
 ```
 
-The full run took 21 minutes on a laptop CPU, mostly embedding titles. Every number above is in [reports/metrics.json](reports/metrics.json) and traced in [CLAIMS.md](CLAIMS.md). Limits are in [docs/whats_weak.md](docs/whats_weak.md).
+The main run took 24 minutes on a laptop CPU, mostly embedding titles, and the fresh check 10 more. Every number above is in [reports/metrics.json](reports/metrics.json) and traced in [CLAIMS.md](CLAIMS.md). Limits are in [docs/whats_weak.md](docs/whats_weak.md).
