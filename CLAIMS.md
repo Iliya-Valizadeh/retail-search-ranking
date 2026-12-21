@@ -12,6 +12,7 @@ Every number in the README, with where it comes from. Command: `python src/rank.
 | Embeddings NDCG@10 and 95% interval | 0.707 (0.698 to 0.716) | `reports/metrics.json#models.embed` |
 | LightGBM NDCG@10 and 95% interval | 0.721 (0.712 to 0.730) | `reports/metrics.json#models.lgbm` |
 | Paired gap LightGBM minus BM25 and 95% interval | 0.028 (0.021 to 0.036) | `reports/metrics.json#gap_lgbm_minus_bm25` |
+| Paired gap LightGBM minus embeddings and 95% interval | 0.014 (0.009 to 0.020) | `reports/metrics.json#gap_lgbm_minus_embed` |
 | Feature gain, embeddings and BM25 | 16,073 and 4,879 | `reports/metrics.json#feature_gain` |
 | Worst queries listed, before and after the fix | 12 | `reports/failures_before_fix.md`, `reports/failures.md` |
 | Failure groups by hand: negation 4, typo or rare brand 3, accessory 2, part number 1, other 2 | 4, 3, 2, 1, 2 | hand sort of `reports/failures_before_fix.md` |

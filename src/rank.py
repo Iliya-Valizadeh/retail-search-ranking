@@ -155,6 +155,14 @@ def bootstrap(values: np.ndarray, n: int = 1000, seed: int = SEED) -> tuple[floa
     return float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))
 
 
+def paired_gap(a: pd.Series, b: pd.Series) -> dict:
+    """Mean per-query NDCG difference a minus b with a paired bootstrap 95% interval."""
+    common = a.index.intersection(b.index)
+    diff = (a[common] - b[common]).to_numpy()
+    lo, hi = bootstrap(diff)
+    return {"gap": round(float(diff.mean()), 4), "ci_low": round(lo, 4), "ci_high": round(hi, 4)}
+
+
 def train_lgbm(train: pd.DataFrame, features: list[str] | None = None):
     import lightgbm as lgb
 
@@ -208,10 +216,8 @@ def main() -> None:
         per[m] = per_query_ndcg(test, m)
         lo, hi = bootstrap(per[m].to_numpy())
         res["models"][m] = {"ndcg10": round(float(per[m].mean()), 4), "ci_low": round(lo, 4), "ci_high": round(hi, 4)}
-    common = per["lgbm"].index.intersection(per["bm25"].index)
-    diff = (per["lgbm"][common] - per["bm25"][common]).to_numpy()
-    lo, hi = bootstrap(diff)
-    res["gap_lgbm_minus_bm25"] = {"gap": round(float(diff.mean()), 4), "ci_low": round(lo, 4), "ci_high": round(hi, 4)}
+    res["gap_lgbm_minus_bm25"] = paired_gap(per["lgbm"], per["bm25"])
+    res["gap_lgbm_minus_embed"] = paired_gap(per["lgbm"], per["embed"])
     neg_q = test.loc[test["query"].map(lambda q: bool(negated_words(q))), "query_id"].unique()
     nb = per_query_ndcg(test[test.query_id.isin(neg_q)], "lgbm_base")
     nn = per_query_ndcg(test[test.query_id.isin(neg_q)], "lgbm")

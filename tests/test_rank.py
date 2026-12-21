@@ -89,3 +89,11 @@ def test_negation_feature_flags_excluded_word():
                        "product_brand": ["", ""]})
     f = rank.text_features(df)
     assert f.negated_word_in_title.tolist() == [1, 0]
+
+
+def test_paired_gap_is_a_mean_difference_with_interval():
+    a = pd.Series([0.9, 0.8, 0.7, 0.6], index=[1, 2, 3, 4])
+    b = pd.Series([0.8, 0.7, 0.6, 0.5, 0.1], index=[1, 2, 3, 4, 5])
+    g = rank.paired_gap(a, b)
+    assert g["gap"] == pytest.approx(0.1)
+    assert g["ci_low"] == pytest.approx(0.1) and g["ci_high"] == pytest.approx(0.1)

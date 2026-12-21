@@ -15,7 +15,7 @@ Scored on 2,000 held-out queries (39,930 query and product pairs) with NDCG@10. 
 | Sentence embeddings (MiniLM) | 0.707 | 0.698 to 0.716 |
 | LightGBM ranker on all signals | 0.721 | 0.712 to 0.730 |
 
-The LightGBM ranker scores 0.028 higher than keyword match per query, and the paired interval (0.021 to 0.036) stays above zero. Its edge over embeddings alone is smaller, and those two intervals overlap, so I do not claim it scores higher than embeddings. Random order already scores 0.583 because most judged products are relevant to the query.
+The LightGBM ranker scores 0.028 higher than keyword match per query, and the paired interval (0.021 to 0.036) stays above zero. The gap over embeddings alone is smaller, 0.014 per query, with a paired interval of 0.009 to 0.020 that also stays above zero. The two separate intervals in the table overlap, but the paired one is the better test because both models score the same queries. Random order already scores 0.583 because most judged products are relevant to the query.
 
 ## Where it fails
 
