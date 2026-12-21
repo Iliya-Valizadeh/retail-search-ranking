@@ -36,6 +36,11 @@
     "ci_low": 0.0211,
     "ci_high": 0.0357
   },
+  "gap_lgbm_minus_embed": {
+    "gap": 0.0142,
+    "ci_low": 0.0093,
+    "ci_high": 0.0195
+  },
   "negation_fix": {
     "n_negation_queries": 164,
     "ndcg10_before": 0.5538,
