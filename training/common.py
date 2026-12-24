@@ -13,7 +13,7 @@ import pyarrow.parquet as pq
 import torch
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "src"))
+sys.path[:0] = [str(HERE.parent / "src"), str(HERE.parent / "service")]
 import rank  # noqa: E402
 
 DATA = Path(os.environ.get("ESCI_DATA", rank.DATA))

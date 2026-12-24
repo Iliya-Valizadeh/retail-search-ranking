@@ -7,3 +7,6 @@ reports/run.log
 reports/fresh.log
 training/out/
 training/kaggle/*/
+web/dist/
+web/node_modules/
+assets/

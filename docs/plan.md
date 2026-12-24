@@ -1,6 +1,6 @@
 # Plan for the neural search models
 
-Written on December 24, 2026, before any model was trained. The git history shows the date.
+Written on December 24, 2026, before any training run. Only a test of the code on 12 queries came first. The git history shows the date.
 
 ## Question
 
@@ -24,7 +24,11 @@ Nine training queries were dropped because a test query has the same words. `tra
 3. The small model again, now also copying the teacher. Next to it, a retriever that finds candidates.
 4. A search over every US product in the data, about 1.2 million, instead of a short list.
 
-Each choice goes to the higher NDCG@10 on the practice queries.
+5. The student in smaller sizes: 6, 4 and 2 layers, and a tiny one. A search has to feel instant on an ordinary laptop, and the first test page took 2 seconds with 6 layers.
+
+Each choice goes to the higher NDCG@10 on the practice queries. **Size is the exception.** The shipped student is the smallest one that stays within 0.005 of the 6 layer one. This rule was written before any of the sizes were trained.
+
+LightGBM gets a fair chance too. It learns from the same 18,879 queries, and its settings are picked on the practice queries.
 
 ## The final test
 
