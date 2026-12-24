@@ -62,3 +62,13 @@ def test_recall_counts_only_known_products():
     assert recall(found, [{1, 3}, {5}], 3).tolist() == [1.0, 0.0]
     assert recall(found, [{1, 3}, {5}], 1).tolist() == [1.0, 0.0]
     assert mix([np.array([[7, 1, 2]]), np.array([[3, 1, 9]])], depth=1).tolist() == [[1]]
+
+
+def test_size_rule_picks_the_smallest_that_is_close_enough():
+    pytest.importorskip("torch")
+    pytest.importorskip("transformers")
+    from speed import smallest_good_enough
+
+    score = {"student_6_layers": 0.750, "student_4_layers": 0.749, "student_2_layers": 0.746, "student_tiny": 0.744}
+    assert smallest_good_enough(score) == "student_2_layers"
+    assert smallest_good_enough(score | {"student_4_layers": 0.7, "student_2_layers": 0.7}) == "student_6_layers"

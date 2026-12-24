@@ -23,8 +23,9 @@ Nine training queries were dropped because a test query has the same words. `tra
 2. Two bigger models with the winner of round 1. The better one becomes the teacher.
 3. The small model again, now also copying the teacher. Next to it, a retriever that finds candidates.
 4. A search over every US product in the data, about 1.2 million, instead of a short list.
-
 5. The student in smaller sizes: 6, 4 and 2 layers, and a tiny one. A search has to feel instant on an ordinary laptop, and the first test page took 2 seconds with 6 layers.
+
+6. The chosen size again from two more random starts, to see how much luck is in the number. The first one ships whatever these say.
 
 Each choice goes to the higher NDCG@10 on the practice queries. **Size is the exception.** The shipped student is the smallest one that stays within 0.005 of the 6 layer one. This rule was written before any of the sizes were trained.
 
