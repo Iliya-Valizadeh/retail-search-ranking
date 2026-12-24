@@ -26,7 +26,8 @@ progress { width: 100%; max-width: 24rem; accent-color: #0b4f8a; }
 #trained, #keyword, #similar-list { margin: 0; padding-left: 1.6rem; }
 #trained li, #keyword li, #similar-list li { padding: 0.55rem 0; border-bottom: 1px solid var(--line); line-height: 1.4; }
 li small { display: block; }
-li button { margin-top: 0.15rem; padding: 0; border: 0; background: none; color: var(--accent); font-size: 0.88rem; text-decoration: underline; }
+li span, li small { display: block; }
+li button { display: block; min-height: 24px; margin-top: 0.15rem; padding: 0; border: 0; background: none; color: var(--accent); font-size: 0.88rem; text-decoration: underline; }
 .waiting { opacity: 0.45; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; }

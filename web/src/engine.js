@@ -85,6 +85,7 @@ export class Engine {
     this.titles = products.map(([title, brand]) => `${title} | ${brand}`);
     this.vectors = vectors;
     this.dims = vectors.length / products.length;
+    this.size = products.map((_, i) => Math.hypot(...vectors.subarray(i * this.dims, (i + 1) * this.dims)));
     this.keywords = new Keywords(this.titles);
     this.retriever = retriever;
     this.reranker = reranker;
@@ -105,7 +106,7 @@ export class Engine {
     for (let i = 0, at = 0; i < this.products.length; i++) {
       let s = 0;
       for (let d = 0; d < dims; d++) s += vectors[at++] * vector[d];
-      score.set(i, s);
+      score.set(i, s / this.size[i]);
     }
     return topOf(score, k);
   }

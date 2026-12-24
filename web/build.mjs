@@ -19,7 +19,8 @@ cpSync(join(tok, "LICENSE"), join(dist, "vendor/tokenizers.LICENSE"));
 
 for (const f of ["products.json", "vectors.bin", "models"]) cpSync(join(assets, f), join(dist, "assets", f), { recursive: true });
 const size = (p) => (statSync(p).isDirectory() ? readdirSync(p).reduce((n, f) => n + size(join(p, f)), 0) : statSync(p).size);
-writeFileSync(join(dist, "assets/manifest.json"), JSON.stringify({ megabytes: size(join(dist, "assets")) / 1e6 }));
+const megabytes = size(join(dist, "assets")) / 1e6;
+writeFileSync(join(dist, "assets/manifest.json"), JSON.stringify({ megabytes }));
 
 // The table on the page is filled from the test report, so the two can never disagree
 const report = join(here, "..", "reports/neural.json");
@@ -29,5 +30,5 @@ if (existsSync(report)) {
   const { final } = JSON.parse(readFileSync(report));
   rows = final.table.map((r) => `<tr><td>${r.label}</td><td>${r.ndcg10.toFixed(3)}</td><td>${r.ci_low.toFixed(3)} to ${r.ci_high.toFixed(3)}</td></tr>`).join("\n");
 }
-writeFileSync(page, readFileSync(page, "utf8").replace("<!-- ROWS -->", rows));
+writeFileSync(page, readFileSync(page, "utf8").replace("<!-- ROWS -->", rows).replace("<!-- MB -->", Math.ceil(size(dist) / 5e6) * 5));
 console.log("web/dist is", (size(dist) / 1e6).toFixed(1), "MB");

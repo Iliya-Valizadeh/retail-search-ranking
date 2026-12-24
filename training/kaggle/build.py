@@ -33,7 +33,8 @@ for name, text in FILES.items():
 data = Path("/kaggle/tmp/esci"); data.mkdir(parents=True, exist_ok=True)
 base = "https://media.githubusercontent.com/media/amazon-science/esci-data/main/shopping_queries_dataset/shopping_queries_dataset_"
 for part in ("examples", "products"):
-    subprocess.run(["curl", "-sSL", "--retry", "5", "-o", str(data / f"esci_{{part}}.parquet"), f"{{base}}{{part}}.parquet"], check=True)
+    to = data / f"esci_{{part}}.parquet"
+    subprocess.run(["curl", "-sSL", "--retry", "5", "-o", str(to), f"{{base}}{{part}}.parquet"], check=True)
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "bm25s", "onnx", "onnxruntime"], check=True)
 out = Path("/kaggle/working/out"); out.mkdir(exist_ok=True)
 # Results of earlier runs are attached as input. Link them in, so this run can read them

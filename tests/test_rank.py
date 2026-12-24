@@ -85,7 +85,8 @@ def test_negated_words():
 
 
 def test_negation_feature_flags_excluded_word():
-    df = pd.DataFrame({"query": ["laptop not chromebook"] * 2, "product_title": ["Acer Chromebook 14", "Dell laptop 15"],
+    df = pd.DataFrame({"query": ["laptop not chromebook"] * 2,
+                       "product_title": ["Acer Chromebook 14", "Dell laptop 15"],
                        "product_brand": ["", ""]})
     f = rank.text_features(df)
     assert f.negated_word_in_title.tolist() == [1, 0]
