@@ -42,3 +42,5 @@ Every number in the README, with where it comes from. The numbers of the first v
 | Gains for Exact, Substitute, Complement, Irrelevant | 1, 0.1, 0.01, 0 | `src/rank.py`, from the ESCI paper |
 | Judged products per search in the closed test | about 20 | 100,651 pairs over 4,956 searches |
 | Score against keyword match, used on the resume | 12% higher | 0.7751 divided by 0.6943 is 1.116, `reports/neural.json#final.table` |
+| Score against keyword match, shown on my other pages | 12% | `reports/headline.json#better_than_keywords` |
+| Closed test searches, shown on my other pages | 4,956 | `reports/headline.json#closed_test_searches` |

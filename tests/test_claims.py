@@ -2,6 +2,7 @@
 
 import json
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -49,3 +50,10 @@ def test_every_decimal_in_the_readme_is_in_the_claims():
     text = re.sub(r"\(https?://[^)]*\)|`[^`]*`|```.*?```", " ", README, flags=re.S)
     missing = [n for n in sorted(set(re.findall(r"\d+\.\d+%?", text))) if n not in CLAIMS]
     assert not missing, missing
+
+
+def test_numbers_for_other_pages():
+    sys.path.insert(0, str(ROOT / "training"))
+    from headline import headline
+
+    assert json.loads((ROOT / "reports" / "headline.json").read_text(encoding="utf-8")) == headline()
