@@ -10,6 +10,7 @@ Run: python training/baseline.py   (writes out/baseline.json and out/watch_test.
 from __future__ import annotations
 
 import json
+import os
 
 import numpy as np
 import pandas as pd
@@ -18,7 +19,7 @@ from common import DATA, OUT, load, rank
 from engine import Engine, tokens
 from watch import ALARM, Watch, make_baseline
 
-EACH = 300
+EACH = int(os.environ.get("EACH", "300"))
 
 
 def main() -> None:

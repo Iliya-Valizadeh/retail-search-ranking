@@ -31,6 +31,7 @@ def main() -> None:
     step("make_catalogue.py")
     step("baseline.py")
     step("expected.py", str(OUT))
+    step("final_test.py", *choice, "--rehearse")  # same code on the practice queries, to catch bugs first
     step("final_test.py", *choice)
     step("catalogue.py", "--role", "closed_test")
 
