@@ -6,7 +6,6 @@ Run: python scripts/collect_results.py out/practice/out out/speed/out out/practi
 from __future__ import annotations
 
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -22,11 +21,24 @@ FILES = {
     "final": "final_closed_test.json",
 }
 
+LEFT_OUT = ("weed", "models without cloth", "adult toy", "vape pen")
+
 
 def find(name: str, folders: list[Path]) -> Path | None:
     """The newest run wins, and folders are given oldest first."""
     hits = [f / name for f in folders if (f / name).exists()]
     return hits[-1] if hits else None
+
+
+def tidy(text: str) -> str:
+    """Leave out searches about drugs or adult topics, and say how many."""
+    head, *parts = text.split("\n## ")
+    keep = [p for p in parts if not any(w in p.split("\n")[0] for w in LEFT_OUT)]
+    note = (
+        f"{len(parts) - len(keep)} of the 30 are about drugs or adult topics, so I left them out of this list. "
+        "They still count in the score."
+    )
+    return "\n## ".join([head.rstrip() + "\n\n" + note + "\n", *keep])
 
 
 def main(folders: list[Path]) -> None:
@@ -39,7 +51,7 @@ def main(folders: list[Path]) -> None:
         res[key] = json.loads(path.read_text(encoding="utf-8"))
     (ROOT / "reports" / "neural.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     if (path := find("worst_closed_test.md", folders)) is not None:
-        shutil.copy(path, ROOT / "reports" / "worst_searches.md")
+        (ROOT / "reports" / "worst_searches.md").write_text(tidy(path.read_text(encoding="utf-8")), encoding="utf-8")
     print("saved", ", ".join(res))
 
 
