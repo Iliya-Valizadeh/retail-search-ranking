@@ -35,7 +35,8 @@ base = "https://media.githubusercontent.com/media/amazon-science/esci-data/main/
 for part in ("examples", "products"):
     to = data / f"esci_{{part}}.parquet"
     subprocess.run(["curl", "-sSL", "--retry", "5", "-o", str(to), f"{{base}}{{part}}.parquet"], check=True)
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "bm25s", "rank-bm25", "lightgbm", "onnx", "onnxruntime"], check=True)
+need = ["bm25s", "rank-bm25", "lightgbm", "onnx", "onnxruntime"]
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", *need], check=True)
 out = Path("/kaggle/working/out"); out.mkdir(exist_ok=True)
 # Results of earlier runs are attached as input. Link them in, so this run can read them
 for old in Path("/kaggle/input").rglob("out/*"):
