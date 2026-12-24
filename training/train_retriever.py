@@ -34,10 +34,14 @@ def embed(model, tok, texts: list[str]) -> torch.Tensor:
 
 
 @torch.no_grad()
-def embed_all(model, tok, texts: list[str], batch_size: int = 1024) -> torch.Tensor:
+def embed_all(model, tok, texts: list[str], batch_size: int = 1024, park: bool = False) -> torch.Tensor:
+    """One vector per text. park keeps them in normal memory at half size, for a list too big for the GPU."""
     model.eval()
     order = np.argsort([-len(t) for t in texts])
-    parts = [embed(model, tok, [texts[j] for j in order[i : i + batch_size]]) for i in range(0, len(order), batch_size)]
+    parts = []
+    for i in range(0, len(order), batch_size):
+        part = embed(model, tok, [texts[j] for j in order[i : i + batch_size]])
+        parts.append(part.half().cpu() if park else part)
     out = torch.cat(parts)
     back = torch.empty_like(out)
     back[torch.tensor(order, device=out.device)] = out

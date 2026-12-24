@@ -72,3 +72,22 @@ def test_size_rule_picks_the_smallest_that_is_close_enough():
     score = {"student_6_layers": 0.750, "student_4_layers": 0.749, "student_2_layers": 0.746, "student_tiny": 0.744}
     assert smallest_good_enough(score) == "student_2_layers"
     assert smallest_good_enough(score | {"student_4_layers": 0.7, "student_2_layers": 0.7}) == "student_6_layers"
+
+
+def test_a_step_in_pieces_gives_the_same_gradient_as_a_whole_step():
+    import torch
+
+    from train_reranker import in_pieces, list_loss
+
+    rng = np.random.default_rng(0)
+    sizes = [4, 7, 5, 6, 3, 8]
+    ends = np.cumsum(sizes)
+    picked = [np.arange(e - n, e) for e, n in zip(ends, sizes)]
+    target = torch.tensor(rng.choice([0.01, 0.1, 1.0], ends[-1]), dtype=torch.float32)
+    grads = []
+    for per_pass in (0, 2):
+        scores = torch.tensor(np.sin(np.arange(ends[-1])), dtype=torch.float32, requires_grad=True)
+        for idx, n, share in in_pieces(picked, per_pass):
+            (list_loss(scores[idx], target[idx], n) * share).backward()
+        grads.append(scores.grad)
+    assert torch.allclose(*grads, atol=1e-6)

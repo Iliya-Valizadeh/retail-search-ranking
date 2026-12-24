@@ -45,6 +45,16 @@ def teacher_loss(scores: torch.Tensor, teacher: torch.Tensor, sizes: list[int]) 
     return -(wanted * F.log_softmax(to_grid(scores, sizes, -1e4), dim=1)).sum(dim=1).mean()
 
 
+def in_pieces(picked: list[np.ndarray], per_pass: int) -> list[tuple[np.ndarray, list[int], float]]:
+    """Cut one training step into smaller ones that fit in memory: pairs, pairs per query, share of the step.
+
+    The gradients add up to the same step, so this changes the memory and not the training.
+    """
+    per_pass = per_pass or len(picked)
+    chunks = [picked[i : i + per_pass] for i in range(0, len(picked), per_pass)]
+    return [(np.concatenate(c), [len(g) for g in c], len(c) / len(picked)) for c in chunks]
+
+
 def sample_queries(groups: list[np.ndarray], rng: np.random.Generator) -> list[np.ndarray]:
     return [g if len(g) <= MAX_PRODUCTS else rng.choice(g, MAX_PRODUCTS, replace=False) for g in groups]
 
@@ -59,6 +69,7 @@ def main() -> None:
     a.add_argument("--epochs", type=int, default=4)
     a.add_argument("--lr", type=float, default=5e-5)
     a.add_argument("--queries-per-step", type=int, default=32)
+    a.add_argument("--queries-per-pass", type=int, default=0, help="fewer at once when memory is short")
     a.add_argument("--teacher", default="", help="name of a finished run whose fit scores are copied")
     a.add_argument("--save-fit-scores", action="store_true", help="score the training pairs, for a student")
     a.add_argument("--seed", type=int, default=rank.SEED)
@@ -109,24 +120,26 @@ def main() -> None:
         order, seen = rng.permutation(len(groups)), []
         for i in range(0, len(order), args.queries_per_step):
             picked = sample_queries([groups[j] for j in order[i : i + args.queries_per_step]], rng)
-            idx, sizes = np.concatenate(picked), [len(g) for g in picked]
-            with torch.autocast(DEVICE, dtype=torch.float16, enabled=DEVICE == "cuda"):
-                logits = model(**fit_data.batch(idx)).logits[:, 0]
-            logits = logits.float()
-            if args.loss == "mse":
-                loss = F.mse_loss(torch.sigmoid(logits), gain[idx])
-            else:
-                loss = list_loss(logits, gain[idx], sizes)
-            if teacher is not None:
-                loss = 0.5 * loss + 0.5 * teacher_loss(logits, teacher[idx], sizes)
             opt.zero_grad(set_to_none=True)
-            scaler.scale(loss).backward()
+            step_loss = 0.0
+            for idx, sizes, share in in_pieces(picked, args.queries_per_pass):
+                with torch.autocast(DEVICE, dtype=torch.float16, enabled=DEVICE == "cuda"):
+                    logits = model(**fit_data.batch(idx)).logits[:, 0]
+                logits = logits.float()
+                if args.loss == "mse":
+                    loss = F.mse_loss(torch.sigmoid(logits), gain[idx])
+                else:
+                    loss = list_loss(logits, gain[idx], sizes)
+                if teacher is not None:
+                    loss = 0.5 * loss + 0.5 * teacher_loss(logits, teacher[idx], sizes)
+                scaler.scale(loss * share).backward()
+                step_loss += loss.item() * share
             scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             scaler.step(opt)
             scaler.update()
             sched.step()
-            seen.append(loss.item())
+            seen.append(step_loss)
         scores = predict(model, practice_data)
         res["practice_ndcg10"].append(round(float(ndcg(practice, scores).mean()), 4))
         res["loss"].append(round(float(np.mean(seen)), 4))

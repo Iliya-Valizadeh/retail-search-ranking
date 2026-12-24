@@ -27,6 +27,8 @@ Nine training queries were dropped because a test query has the same words. `tra
 
 6. The chosen size again from two more random starts, to see how much luck is in the number. The first one ships whatever these say.
 
+The first run of round 1 and round 4 ran out of memory on three jobs: both long text models and the full store search. They run again in `training/practice_full.py` with smaller pieces and nothing else changed. Until then the short text is only a default, not a winner.
+
 Each choice goes to the higher NDCG@10 on the practice queries. **Size is the exception.** The shipped student is the smallest one that stays within 0.005 of the 6 layer one. This rule was written before any of the sizes were trained.
 
 LightGBM gets a fair chance too. It learns from the same 18,879 queries, and its settings are picked on the practice queries.

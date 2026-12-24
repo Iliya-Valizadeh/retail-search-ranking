@@ -60,8 +60,14 @@ def main() -> None:
         b, a = rank.per_query_ndcg(part, "lgbm_base"), rank.per_query_ndcg(part, "lgbm")
         d = (a - b.reindex(a.index)).dropna().to_numpy()
         lo, hi = rank.bootstrap(d)
-        out[name] = {"n_queries": len(d), "before": round(float(b.mean()), 4), "after": round(float(a.mean()), 4),
-                     "gap": round(float(d.mean()), 4), "ci_low": round(lo, 4), "ci_high": round(hi, 4)}
+        out[name] = {
+            "n_queries": len(d),
+            "before": round(float(b.mean()), 4),
+            "after": round(float(a.mean()), 4),
+            "gap": round(float(d.mean()), 4),
+            "ci_low": round(lo, 4),
+            "ci_high": round(hi, 4),
+        }
     (rank.REPORTS / "fresh_check.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out))
 

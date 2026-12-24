@@ -10,3 +10,4 @@ training/kaggle/*/
 web/dist/
 web/node_modules/
 assets/
+/out/

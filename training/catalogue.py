@@ -48,9 +48,15 @@ def vector_search(path: str, texts: list[str], queries: list[str]) -> tuple[np.n
     tok = AutoTokenizer.from_pretrained(path)
     model = AutoModel.from_pretrained(path).float().to(DEVICE)
     start = time.time()
-    items = embed_all(model, tok, texts).half()
+    items = embed_all(model, tok, texts, park=True)
     minutes = (time.time() - start) / 60
     q = embed_all(model, tok, queries).half()
+    del model
+    if DEVICE == "cuda":
+        torch.cuda.empty_cache()
+    else:
+        items, q = items.float(), q.float()  # a normal processor has no fast half precision
+    items = items.to(DEVICE)
     top = [torch.topk(q[i : i + 64] @ items.T, DEPTH, dim=1).indices.cpu() for i in range(0, len(q), 64)]
     return torch.cat(top).numpy(), minutes
 
