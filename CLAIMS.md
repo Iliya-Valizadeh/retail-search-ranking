@@ -37,3 +37,8 @@ Every number in the README, with where it comes from. The numbers of the first v
 | Search in a browser on my laptop | 1 to 2 seconds | seven searches timed on the page, Dec 24, 2026 |
 | Alarm on normal searches, other departments and Spanish searches | quiet, raised, raised | `reports/neural.json#watch` |
 | Shrunk file against the full size file, practice searches | 0.772 and 0.772 | `reports/neural.json#shrink` |
+| Size of each model file | 23 MB and 23 MB | `reports/neural.json#shrink.megabytes` |
+| Practice score change from shrinking | less than 0.001 | `reports/neural.json#shrink.shrunk_minus_full`, 0.0003 (−0.0015 to 0.0022) |
+| Gains for Exact, Substitute, Complement, Irrelevant | 1, 0.1, 0.01, 0 | `src/rank.py`, from the ESCI paper |
+| Judged products per search in the closed test | about 20 | 100,651 pairs over 4,956 searches |
+| Score against keyword match, used on the resume | 12% higher | 0.7751 divided by 0.6943 is 1.116, `reports/neural.json#final.table` |

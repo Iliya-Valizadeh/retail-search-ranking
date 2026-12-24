@@ -1,6 +1,6 @@
 # Search that puts the right product on top
 
-**I trained a small transformer on 18,879 real shopping searches. It orders products better than the usual keyword match, and it's small enough to run inside your browser.** Tested once on 4,956 searches that stayed closed until the end.
+**I trained a small transformer on 18,879 real shopping searches. It orders products better than the usual keyword match, and it's small enough to run inside your browser.** It was tested once, on 4,956 searches that stayed closed until the end.
 
 **[Try it in your browser](https://iliya-valizadeh.github.io/retail-search-ranking/?q=drill%20without%20battery)**
 
@@ -15,7 +15,7 @@
 | **My small transformer, the one you can try** | **0.775** | 0.769 to 0.780 |
 | The big one that taught it | 0.801 | 0.796 to 0.806 |
 
-The score is NDCG@10. A 1.0 means every search had its best products first.
+The score is NDCG@10, and 1.0 means every search had its best products first. Each method puts the same 20 or so products in order for every search, the ones people had already judged. That's why even random order gets 0.577. Searching the whole store is a harder test and it comes further down.
 
 ## In plain words
 
@@ -43,9 +43,23 @@ The page holds 44,537 home improvement products. I also searched every US produc
 
 ## Three choices that mattered
 
-1. **How small can it be?** I wrote the rule first: ship the smallest model that stays within 0.005 of the bigger one. Six layers scored 0.772 on practice searches, four scored 0.766 and two scored 0.734. So six ship.
+1. **How small can it be?** I wrote the rule first: ship the smallest model that stays within 0.005 of the 6 layer one. Six layers scored 0.772 on practice searches, four scored 0.766 and two scored 0.734. So six ship.
 2. **Does more text help?** Yes, a little. The score went from 0.764 to 0.773 when the model also read the bullet points. It would have to read more than four times as much for every product, so I left them out to keep the page fast.
-3. **A teacher helps.** The same small model scored 0.764 on practice searches when it learned alone and 0.769 with the teacher's help.
+3. **A teacher helps.** In the first short training the small model scored 0.764 alone and 0.769 with the teacher's help. Training it twice as long with the teacher gave the 0.772 above.
+
+## For data scientists
+
+| Part | What it is |
+|---|---|
+| First model | Bi-encoder, fine-tuned from all-MiniLM-L6-v2, 23 MB |
+| Second model | Cross-encoder with 6 layers, fine-tuned from ms-marco-MiniLM-L6-v2, 23 MB |
+| Teacher | DeBERTa v3 base, fine-tuned on the same searches |
+| In the browser | 8-bit ONNX files. Shrinking them changed the practice score by less than 0.001 |
+| Training data | 18,879 US searches from Amazon ESCI, with 2,000 more kept for every choice |
+| Score | NDCG@10 with the gains from the ESCI paper: Exact 1, Substitute 0.1, Complement 0.01, Irrelevant 0 |
+| Ranges | 1,000 resamples of the searches |
+| LightGBM | Keyword score, embedding score, word overlap, title length, brand, numbers and a flag for "not" and "without" |
+| Small model against LightGBM | 0.046 higher per search, with a 95% range of 0.041 to 0.051 |
 
 ## It keeps checking itself
 
