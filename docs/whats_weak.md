@@ -1,10 +1,13 @@
 # What is weak
 
-Ranked by how much each could change the result.
+Ranked by how much each one could change the result.
 
-1. It reranks a short list, it does not search a catalogue. Each query comes with about 20 judged products. A real search system first has to find those 20 among millions. This repo covers only the second step.
-2. The data is Amazon's, not a hardware store's. Queries for tools and building supplies may behave differently. The method carries over, the numbers may not.
-3. One sample of 2,000 test queries and one seed. The intervals cover query sampling. They do not cover a different training sample or different LightGBM settings, which I did not tune.
-4. Embeddings use titles only. Descriptions and bullet points were left out to keep the run under half an hour on a laptop.
-5. The gap over embeddings alone is small, 0.014 NDCG@10, and it comes from one train and test split. Its paired interval (0.009 to 0.020) excludes zero, but I did not repeat the split.
-6. The negation rule is crude. It flags the one or two words after "not", "without" or "no", so "no slip mat" would wrongly treat "slip" as excluded. It still helped on fresh queries, but a real system would parse the query properly.
+1. The data is Amazon's from 2022. A hardware store's shoppers use other words and its shelves hold other products. The method carries over and the numbers may not.
+2. A better score isn't a sale. The score says how well the order agrees with people who judged the products. Nobody has shopped with this ranking. [The test on real shoppers](online_test.md) is written and hasn't been run.
+3. People judged about 20 products per search. When the engine searches the whole store, a good product nobody judged counts as a miss. Those numbers compare ways of searching. They don't say what share of results is good.
+4. The page searches a small store. It holds products picked by 211 home improvement searches I wrote. Other searches will find little.
+5. About a quarter of the test pairs use a product that also appears under a different training search. The benchmark was made that way. The score on searches where every product is new is in `reports/neural.json`.
+6. The rival had less tuning. LightGBM got four settings on the same training searches. The transformers got more attention.
+7. One model ships. Two more random starts show how much luck is in the number, and the first start ships whatever they say.
+8. The page picks 50 products and reads only those. If neither the words nor the meaning finds a product, the second model never sees it.
+9. English only. The training searches come from the US store.
