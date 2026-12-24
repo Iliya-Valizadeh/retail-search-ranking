@@ -1,0 +1,44 @@
+# Plan for the neural search models
+
+Written on December 24, 2026, before any model was trained. The git history shows the date.
+
+## Question
+
+Can a small transformer trained on real shopping queries beat the LightGBM ranker, and is it fast enough to run in someone's browser?
+
+## Queries
+
+| Group | Queries | Use |
+|---|---|---|
+| Fit | 18,879 | The models learn from these |
+| Practice | 2,000 | Every choice is made here |
+| Seen test | 4,000 | Already scored by the first version of this repo, so not used |
+| Closed test | 4,956 | Scored once, at the end |
+
+Nine training queries were dropped because a test query has the same words. `training/splits.csv` holds the role of every query, and `training/common.py` only loads a role that is asked for by name.
+
+## Practice rounds
+
+1. A small model (MiniLM, 6 layers). Which loss is better, and does the bullet text help?
+2. Two bigger models with the winner of round 1. The better one becomes the teacher.
+3. The small model again, now also copying the teacher. Next to it, a retriever that finds candidates.
+4. A search over every US product in the data, about 1.2 million, instead of a short list.
+
+Each choice goes to the higher NDCG@10 on the practice queries.
+
+## The final test
+
+Scored once on the closed queries, with the exact small files that the demo ships:
+
+- Keyword match, ready made embeddings, and the LightGBM ranker trained on all fit queries
+- The teacher, the small student, and the student after it is shrunk for the browser
+
+**Main question:** the shrunk student minus LightGBM, per query, with a 95% interval from resampling queries. It counts as better only if the whole interval is above zero. The result is published either way.
+
+**Speed:** the middle and the slowest 5% of answer times, measured on a normal processor with no GPU.
+
+## Known limits before starting
+
+- The data is Amazon's from 2022. It is not Home Depot's.
+- People judged about 20 products per query, so the full store search can't give credit for good products nobody judged.
+- About a quarter of the test pairs use a product that also appears under a different training query. That is how the benchmark was made.

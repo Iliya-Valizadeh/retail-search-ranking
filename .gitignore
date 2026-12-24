@@ -5,3 +5,5 @@ __pycache__/
 .ruff_cache/
 reports/run.log
 reports/fresh.log
+training/out/
+training/kaggle/*/
