@@ -1,4 +1,4 @@
-"""Shrink the chosen models, build the demo files, and only then open the closed test.
+"""Shrink the chosen models, open the closed test once, then build the demo files.
 
 Stops before the closed test if the shrunk model lost too much on the practice queries.
 
@@ -28,12 +28,12 @@ def main() -> None:
     lost = -json.loads((OUT / "shrink.json").read_text())["shrunk_minus_full"]["gap"]
     if lost > ALLOWED_LOSS:
         raise SystemExit(f"The shrunk model lost {lost} on practice. The closed test stays closed.")
-    step("make_catalogue.py")
-    step("baseline.py")
-    step("expected.py", str(OUT))
     step("final_test.py", *choice, "--rehearse")  # same code on the practice queries, to catch bugs first
     step("final_test.py", *choice)
     step("catalogue.py", "--role", "closed_test")
+    step("make_catalogue.py")
+    step("baseline.py")
+    step("expected.py", str(OUT))
 
 
 if __name__ == "__main__":
