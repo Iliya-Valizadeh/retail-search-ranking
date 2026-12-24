@@ -1,4 +1,4 @@
-"""Save what the Python engine finds for 20 searches, so the browser engine can be checked.
+"""Save what the Python engine finds and scores for 20 searches, so the browser engine can be checked.
 
 Run: python training/expected.py assets
 """
@@ -24,6 +24,9 @@ if __name__ == "__main__":
         "ladder 6 ft not aluminum",
     ]
     engine = Engine(assets)
-    rows = [{"query": q, "ids": engine.search(q)["ids"]} for q in searches]
+    rows = []
+    for q in searches:
+        found, score = engine.scored(q)
+        rows.append({"query": q, "found": found, "score": [round(float(s), 5) for s in score]})
     (assets / "expected.json").write_text(json.dumps(rows), encoding="utf-8")
     print(len(rows), "searches saved")

@@ -31,12 +31,21 @@ test("the browser finds what Python finds", async () => {
   const vectors = new Int8Array(readFileSync(join(assets, "vectors.bin")));
   const engine = new Engine({ products, vectors, retriever: await model("retriever", 64), reranker: await model("reranker", 96) });
   const expected = json("expected.json");
-  let same = 0;
-  for (const { query, ids } of expected) {
-    const found = await engine.search(query);
-    same += found.filter((i) => ids.includes(i)).length / ids.length;
+  const sum = { candidates: 0, off: 0, spread: 0, top: 0 };
+  for (const { query, found, score } of expected) {
+    const here = await engine.scored(query);
+    sum.candidates += here.found.filter((p) => found.includes(p)).length / found.length;
+    const both = found.map((p, i) => [here.score.get(p), score[i]]).filter(([a]) => a !== undefined);
+    const middle = both.reduce((t, [, b]) => t + b, 0) / both.length;
+    sum.off += both.reduce((t, [a, b]) => t + (a - b) ** 2, 0);
+    sum.spread += both.reduce((t, [, b]) => t + (b - middle) ** 2, 0);
+    const top = found.map((p, i) => [p, score[i]]).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([p]) => p);
+    sum.top += (await engine.search(query)).filter((p) => top.includes(p)).length / 10;
   }
-  const share = same / expected.length;
-  console.log(`top 10 agreement over ${expected.length} searches: ${(share * 100).toFixed(1)}%`);
-  assert.ok(share >= 0.95, `only ${share}`);
+  const n = expected.length;
+  const res = { same_candidates: sum.candidates / n, scores_explained: 1 - sum.off / sum.spread, same_top_10: sum.top / n };
+  console.log(res);
+  // The store has many near copies whose scores almost tie, and two computers round them differently.
+  // So the scores themselves are checked, and the top 10 may swap a near copy now and then
+  assert.ok(res.same_candidates >= 0.97 && res.scores_explained >= 0.99 && res.same_top_10 >= 0.9, JSON.stringify(res));
 });

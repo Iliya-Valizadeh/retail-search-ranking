@@ -111,7 +111,8 @@ export class Engine {
     return topOf(score, k);
   }
 
-  async search(query, k = 10) {
+  /** The products both lists agree on most, and what the ranker thinks of each. */
+  async scored(query) {
     const words = this.keywords.search(query, CANDIDATES);
     const meaning = this.nearest(await this.embed(query), CANDIDATES);
     const found = mix([words, meaning], RERANK);
@@ -123,6 +124,11 @@ export class Engine {
       const { data } = await this.reranker.run(part.map((p) => [query, this.titles[p]]));
       part.forEach((p, j) => score.set(p, data[j]));
     }
+    return { found, score };
+  }
+
+  async search(query, k = 10) {
+    const { found, score } = await this.scored(query);
     const place = new Map(found.map((p, at) => [p, at]));
     return [...found].sort((a, b) => score.get(b) - score.get(a) || place.get(a) - place.get(b)).slice(0, k);
   }

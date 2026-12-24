@@ -118,6 +118,7 @@ class Engine:
         self.titles = [f"{t} | {b}" for t, b in self.products]
         self.vectors = np.fromfile(assets / "vectors.bin", dtype=np.int8).reshape(len(self.products), -1)
         self.unit = self.vectors.astype(np.float32)
+        self.unit /= np.linalg.norm(self.unit, axis=1, keepdims=True)  # rounding left them a little uneven
         self.keywords = Keywords(self.titles)
         self.retriever = Retriever(assets / "models" / "retriever", threads)
         self.reranker = Reranker(assets / "models" / "reranker", threads)
@@ -127,12 +128,16 @@ class Engine:
         top = np.argpartition(-score, min(k, len(score) - 1))[:k]
         return top[np.lexsort((top, -score[top]))].tolist()
 
-    def search(self, query: str, k: int = 10) -> dict:
-        start = time.perf_counter()
+    def scored(self, query: str) -> tuple[list[int], np.ndarray]:
+        """The products both lists agree on most, and what the ranker thinks of each."""
         words = self.keywords.search(query, CANDIDATES)
         meaning = self.nearest(self.retriever.embed([query])[0], CANDIDATES)
         found = mix([words, meaning], RERANK)
-        score = self.reranker.score_pairs([query] * len(found), [self.titles[i] for i in found])
+        return found, self.reranker.score_pairs([query] * len(found), [self.titles[i] for i in found])
+
+    def search(self, query: str, k: int = 10) -> dict:
+        start = time.perf_counter()
+        found, score = self.scored(query)
         best = [found[j] for j in np.lexsort((np.arange(len(found)), -score))][:k]
         return {"ids": best, "best": round(float(score.max()), 3), "ms": round((time.perf_counter() - start) * 1000, 1)}
 
