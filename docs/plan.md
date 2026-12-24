@@ -31,6 +31,14 @@ The first run of round 1 and round 4 ran out of memory on three jobs: both long 
 
 Each choice goes to the higher NDCG@10 on the practice queries. **Size is the exception.** The shipped student is the smallest one that stays within 0.005 of the 6 layer one. This rule was written before any of the sizes were trained.
 
+## One change, written before the closed test was opened
+
+The longer text won round 1. With the bullet points the small model scores 0.7728, and with the title and brand alone it scores 0.7639. By the rule above the longer text should ship.
+
+It doesn't, because of speed. The bullet points give the model about 160 pieces of words to read for each product instead of 35, and the page was already too slow. Training also took 50 minutes instead of 14. So the shipped model and its teacher read the title and brand only. The 0.009 is the price of that choice, and a shop with its own servers could take it back.
+
+The sizes gave a clear answer. Six layers scored 0.7720, four scored 0.7660 and two scored 0.7339, so by the 0.005 rule six layers ship. The other two random starts scored 0.7722 and 0.7725.
+
 LightGBM gets a fair chance too. It learns from the same 18,879 queries, and its settings are picked on the practice queries.
 
 ## The final test
