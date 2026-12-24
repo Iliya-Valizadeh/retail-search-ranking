@@ -41,9 +41,11 @@ def main() -> None:
         with ThreadPoolExecutor(people) as pool:
             ms = np.array(list(pool.map(one, range(args.searches))))
         res[f"{people}_at_once"] = {
-            "searches": args.searches, "ms_middle": round(float(np.median(ms))),
+            "searches": args.searches,
+            "ms_middle": round(float(np.median(ms))),
             "ms_slowest_5_percent": round(float(np.percentile(ms, 95))),
-            "searches_per_second": round(args.searches / (time.perf_counter() - start), 1)}
+            "searches_per_second": round(args.searches / (time.perf_counter() - start), 1),
+        }
     print(json.dumps(res, indent=1))
     if args.save:
         Path(args.save).write_text(json.dumps(res, indent=2))

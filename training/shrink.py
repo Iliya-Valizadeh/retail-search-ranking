@@ -39,17 +39,31 @@ class Plain(torch.nn.Module):
 def export(source: Path, target: Path, kind, output: str) -> None:
     tok = AutoTokenizer.from_pretrained(source)
     model = Plain(kind.from_pretrained(source, attn_implementation="eager").float().eval(), output)
-    x = tok(["cordless drill", "a longer query about paint"], ["drill", "paint and primer"], padding=True, return_tensors="pt")
+    x = tok(
+        ["cordless drill", "a longer query about paint"],
+        ["drill", "paint and primer"],
+        padding=True,
+        return_tensors="pt",
+    )
     (target / "onnx").mkdir(parents=True, exist_ok=True)
     full = target / "full.onnx"
     axes = {k: {0: "batch", 1: "tokens"} for k in INPUTS} | {output: {0: "batch"}}
     if output == "last_hidden_state":
         axes[output][1] = "tokens"
-    torch.onnx.export(model, tuple(x[k] for k in INPUTS), str(full), input_names=INPUTS, output_names=[output],
-                      dynamic_axes=axes, opset_version=17, dynamo=False)
+    torch.onnx.export(
+        model,
+        tuple(x[k] for k in INPUTS),
+        str(full),
+        input_names=INPUTS,
+        output_names=[output],
+        dynamic_axes=axes,
+        opset_version=17,
+        dynamo=False,
+    )
     # reduce_range keeps older processors from overflowing, so scores agree between machines
-    quantize_dynamic(full, target / "onnx" / "model_quantized.onnx", weight_type=QuantType.QInt8,
-                     per_channel=True, reduce_range=True)
+    quantize_dynamic(
+        full, target / "onnx" / "model_quantized.onnx", weight_type=QuantType.QInt8, per_channel=True, reduce_range=True
+    )
     full.unlink()
     for name in ("config.json", "tokenizer.json", "tokenizer_config.json"):
         shutil.copy(source / name, target / name)
@@ -71,8 +85,10 @@ def main() -> None:
     small = Reranker(models / "reranker").score_pairs(practice["query"].tolist(), practice["short"].tolist())
     before = ndcg(practice, np.load(OUT / args.student / "practice_scores.npy")) if not args.limit else None
     after = ndcg(practice, small)
-    res = {"practice_ndcg10_shrunk": round(float(after.mean()), 4),
-           "megabytes": {p.parent.parent.name: round(p.stat().st_size / 1e6, 1) for p in models.glob("*/onnx/*.onnx")}}
+    res = {
+        "practice_ndcg10_shrunk": round(float(after.mean()), 4),
+        "megabytes": {p.parent.parent.name: round(p.stat().st_size / 1e6, 1) for p in models.glob("*/onnx/*.onnx")},
+    }
     if before is not None:
         res["practice_ndcg10_full"] = round(float(before.mean()), 4)
         res["shrunk_minus_full"] = rank.paired_gap(after, before)

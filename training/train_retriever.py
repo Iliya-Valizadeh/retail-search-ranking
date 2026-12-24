@@ -81,10 +81,15 @@ def main() -> None:
     steps = args.epochs * int(np.ceil(len(ids) / args.batch))
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
     warm = max(1, steps // 10)
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min((s + 1) / warm, max(0.0, (steps - s) / (steps - warm + 1))))
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda s: min((s + 1) / warm, max(0.0, (steps - s) / (steps - warm + 1)))
+    )
     scaler = torch.amp.GradScaler(DEVICE, enabled=DEVICE == "cuda")
     start = time.time()
-    res = {"args": vars(args), "practice_ndcg10": [round(float(ndcg(practice, score_pairs(model, tok, practice)).mean()), 4)]}
+    res = {
+        "args": vars(args),
+        "practice_ndcg10": [round(float(ndcg(practice, score_pairs(model, tok, practice)).mean()), 4)],
+    }
     print("retriever before training", res["practice_ndcg10"], flush=True)
     for epoch in range(args.epochs):
         model.train()
@@ -100,8 +105,14 @@ def main() -> None:
             sched.step()
         if (epoch + 1) % 5 == 0 or epoch + 1 == args.epochs:
             res["practice_ndcg10"].append(round(float(ndcg(practice, score_pairs(model, tok, practice)).mean()), 4))
-            print("retriever epoch", epoch + 1, round(loss.item(), 4), res["practice_ndcg10"][-1],
-                  f"{(time.time() - start) / 60:.1f} min", flush=True)
+            print(
+                "retriever epoch",
+                epoch + 1,
+                round(loss.item(), 4),
+                res["practice_ndcg10"][-1],
+                f"{(time.time() - start) / 60:.1f} min",
+                flush=True,
+            )
     res["minutes"] = round((time.time() - start) / 60, 1)
     np.save(out / "practice_scores.npy", score_pairs(model, tok, practice))
     model.save_pretrained(out)

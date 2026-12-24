@@ -85,15 +85,24 @@ def main() -> None:
     steps = args.epochs * int(np.ceil(len(groups) / args.queries_per_step))
     decay = [p for p in model.parameters() if p.ndim > 1]
     plain = [p for p in model.parameters() if p.ndim <= 1]
-    opt = torch.optim.AdamW([{"params": decay, "weight_decay": 0.01}, {"params": plain, "weight_decay": 0.0}], lr=args.lr)
+    opt = torch.optim.AdamW(
+        [{"params": decay, "weight_decay": 0.01}, {"params": plain, "weight_decay": 0.0}], lr=args.lr
+    )
     warm = max(1, steps // 10)
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min((s + 1) / warm, max(0.0, (steps - s) / (steps - warm + 1))))
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda s: min((s + 1) / warm, max(0.0, (steps - s) / (steps - warm + 1)))
+    )
     scaler = torch.amp.GradScaler(DEVICE, enabled=DEVICE == "cuda")
 
     start = time.time()
     scores = predict(model, practice_data)
-    res = {"args": vars(args), "fit_queries": len(groups), "practice_queries": int(practice.query_id.nunique()),
-           "practice_ndcg10": [round(float(ndcg(practice, scores).mean()), 4)], "loss": []}
+    res = {
+        "args": vars(args),
+        "fit_queries": len(groups),
+        "practice_queries": int(practice.query_id.nunique()),
+        "practice_ndcg10": [round(float(ndcg(practice, scores).mean()), 4)],
+        "loss": [],
+    }
     print(args.name, "before training", res["practice_ndcg10"], flush=True)
     for epoch in range(args.epochs):
         model.train()
@@ -121,8 +130,15 @@ def main() -> None:
         scores = predict(model, practice_data)
         res["practice_ndcg10"].append(round(float(ndcg(practice, scores).mean()), 4))
         res["loss"].append(round(float(np.mean(seen)), 4))
-        print(args.name, "epoch", epoch + 1, res["loss"][-1], res["practice_ndcg10"][-1],
-              f"{(time.time() - start) / 60:.1f} min", flush=True)
+        print(
+            args.name,
+            "epoch",
+            epoch + 1,
+            res["loss"][-1],
+            res["practice_ndcg10"][-1],
+            f"{(time.time() - start) / 60:.1f} min",
+            flush=True,
+        )
 
     res["minutes"] = round((time.time() - start) / 60, 1)
     np.save(out / "practice_scores.npy", scores)

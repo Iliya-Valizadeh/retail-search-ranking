@@ -55,7 +55,9 @@ class Watch:
             ms = np.array([r["ms"] for r in rows])
             out["ms_middle"], out["ms_slowest_5_percent"] = (round(float(np.percentile(ms, p)), 1) for p in (50, 95))
         if len(rows) >= ENOUGH:
-            out["psi"] = {n: round(psi(np.array(b["shares"]), shares([r[n] for r in rows], b["cuts"])), 3)
-                          for n, b in self.baseline.items()}
+            out["psi"] = {
+                n: round(psi(np.array(b["shares"]), shares([r[n] for r in rows], b["cuts"])), 3)
+                for n, b in self.baseline.items()
+            }
             out["look_at_this"] = max(out["psi"].values()) > ALARM
         return out

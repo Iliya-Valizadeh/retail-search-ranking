@@ -73,12 +73,17 @@ class Model:
         self.tok.enable_padding()
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = threads
-        self.net = ort.InferenceSession(str(folder / "onnx" / "model_quantized.onnx"), opts, providers=["CPUExecutionProvider"])
+        self.net = ort.InferenceSession(
+            str(folder / "onnx" / "model_quantized.onnx"), opts, providers=["CPUExecutionProvider"]
+        )
 
     def run(self, batch) -> tuple[np.ndarray, np.ndarray]:
         enc = self.tok.encode_batch(batch)
-        feed = {"input_ids": [e.ids for e in enc], "attention_mask": [e.attention_mask for e in enc],
-                "token_type_ids": [e.type_ids for e in enc]}
+        feed = {
+            "input_ids": [e.ids for e in enc],
+            "attention_mask": [e.attention_mask for e in enc],
+            "token_type_ids": [e.type_ids for e in enc],
+        }
         x = {k: np.array(v, dtype=np.int64) for k, v in feed.items()}
         return self.net.run(None, x)[0], x["attention_mask"]
 

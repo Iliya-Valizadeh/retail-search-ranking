@@ -12,15 +12,16 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from pathlib import Path
 
 import numpy as np
 import pyarrow.parquet as pq
 
-from common import DATA, HERE, OUT, product_text, rank
+from common import DATA, HERE, OUT, product_text
 from engine import Keywords, Retriever
 
-SKIP = re.compile(r"\b(sex|sexy|adult|vibrator|lingerie|erotic|gun|rifle|pistol|ammo|knife|trump|biden|cbd|vape|bong)\b", re.I)
+SKIP = re.compile(
+    r"\b(?:sex|sexy|adult|vibrator|lingerie|erotic|gun|rifle|pistol|ammo|knife|trump|biden|cbd|vape|bong)\b", re.I
+)
 
 
 def main() -> None:
@@ -28,14 +29,16 @@ def main() -> None:
     a.add_argument("--per-search", type=int, default=150)
     a.add_argument("--limit-products", type=int, default=0)
     args = a.parse_args()
-    from train_retriever import embed_all
     from transformers import AutoModel, AutoTokenizer
 
     from common import DEVICE
+    from train_retriever import embed_all
 
     searches = [s for s in (HERE / "home_searches.txt").read_text(encoding="utf-8").splitlines() if s.strip()]
     cols = ["product_id", "product_title", "product_brand"]
-    prod = pq.read_table(DATA / "esci_products.parquet", columns=cols, filters=[("product_locale", "==", "us")]).to_pandas()
+    prod = pq.read_table(
+        DATA / "esci_products.parquet", columns=cols, filters=[("product_locale", "==", "us")]
+    ).to_pandas()
     prod = prod[prod.product_title.fillna("").str.len().between(12, 250)]
     prod = prod[~prod.product_title.str.contains(SKIP)].drop_duplicates("product_title").reset_index(drop=True)
     if args.limit_products:
@@ -60,6 +63,7 @@ def main() -> None:
     table = prod.iloc[rows][["product_title", "product_brand"]].fillna("").astype(str)
     clean = [[" ".join(t.split()), " ".join(b.split())] for t, b in table.itertuples(index=False)]
     (OUT / "products.json").write_text(json.dumps(clean, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (OUT / "ids.json").write_text(json.dumps(prod.product_id.iloc[rows].tolist()))
     print(len(prod), "products ->", len(rows), "for", len(searches), "searches", flush=True)
 
 

@@ -56,7 +56,13 @@ def last(name: str) -> float:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     texts = {"short": SHORT, "full": FULL}
-    run([reranker(f"small_{loss}_{t}", "--loss", loss, *texts[t]) for t in ("full", "short") for loss in ("mse", "list")])
+    run(
+        [
+            reranker(f"small_{loss}_{t}", "--loss", loss, *texts[t])
+            for t in ("full", "short")
+            for loss in ("mse", "list")
+        ]
+    )
     loss = max(("mse", "list"), key=lambda x: last(f"small_{x}_short") + last(f"small_{x}_full"))
     text = max(("short", "full"), key=lambda t: last(f"small_{loss}_{t}"))
     print("round 1 picks", loss, text, flush=True)
@@ -66,13 +72,19 @@ def main() -> None:
     teacher = max(bases, key=last)
     print("round 2 picks", teacher, last(teacher), flush=True)
 
-    run([
-        reranker("student", "--loss", loss, *SHORT, "--teacher", teacher),
-        ["train_retriever.py", *EXTRA],
-    ])
+    run(
+        [
+            reranker("student", "--loss", loss, *SHORT, "--teacher", teacher),
+            ["train_retriever.py", *EXTRA],
+        ]
+    )
     run([["catalogue.py"]] if not EXTRA else [])
-    summary = {"loss": loss, "text": text, "teacher": teacher, "runs": {
-        p.parent.name: json.loads(p.read_text()) for p in sorted(OUT.glob("*/result.json"))}}
+    summary = {
+        "loss": loss,
+        "text": text,
+        "teacher": teacher,
+        "runs": {p.parent.name: json.loads(p.read_text()) for p in sorted(OUT.glob("*/result.json"))},
+    }
     (OUT / "practice.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps({k: v["practice_ndcg10"] for k, v in summary["runs"].items()}, indent=1))
 

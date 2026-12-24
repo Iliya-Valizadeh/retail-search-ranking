@@ -64,7 +64,9 @@ def main() -> None:
     import bm25s
 
     cols = ["product_id", "product_title", "product_brand"]
-    prod = pq.read_table(DATA / "esci_products.parquet", columns=cols, filters=[("product_locale", "==", "us")]).to_pandas()
+    prod = pq.read_table(
+        DATA / "esci_products.parquet", columns=cols, filters=[("product_locale", "==", "us")]
+    ).to_pandas()
     if args.limit_products:
         prod = prod.head(args.limit_products)
     texts = product_text(prod, "short").tolist()
@@ -76,11 +78,17 @@ def main() -> None:
     wanted_list = wanted.tolist()
 
     engine = bm25s.BM25()
-    engine.index(bm25s.tokenize([" ".join(rank.tokens(t)) for t in texts], stopwords=None, show_progress=False),
-                 show_progress=False)
-    found = {"keywords": engine.retrieve(
-        bm25s.tokenize([" ".join(rank.tokens(q)) for q in queries], stopwords=None, show_progress=False),
-        k=DEPTH, show_progress=False)[0]}
+    engine.index(
+        bm25s.tokenize([" ".join(rank.tokens(t)) for t in texts], stopwords=None, show_progress=False),
+        show_progress=False,
+    )
+    found = {
+        "keywords": engine.retrieve(
+            bm25s.tokenize([" ".join(rank.tokens(q)) for q in queries], stopwords=None, show_progress=False),
+            k=DEPTH,
+            show_progress=False,
+        )[0]
+    }
     res = {"role": args.role, "products": len(prod), "queries": len(queries), "recall": {}}
     found["ready_made"], _ = vector_search(BASE, texts, queries)
     found["trained"], res["embed_minutes"] = vector_search(str(OUT / args.retriever), texts, queries)
@@ -89,13 +97,19 @@ def main() -> None:
     for name, v in per.items():
         lo, hi = rank.bootstrap(v)
         res["recall"][name] = {
-            "at_100": round(float(v.mean()), 4), "ci_low": round(lo, 4), "ci_high": round(hi, 4),
+            "at_100": round(float(v.mean()), 4),
+            "ci_low": round(lo, 4),
+            "ci_high": round(hi, 4),
             "at_10": round(float(recall(found[name], wanted_list, 10).mean()), 4),
         }
     for name in ("ready_made", "keywords"):
         d = per["trained"] - per[name]
         lo, hi = rank.bootstrap(d)
-        res[f"trained_minus_{name}"] = {"gap": round(float(d.mean()), 4), "ci_low": round(lo, 4), "ci_high": round(hi, 4)}
+        res[f"trained_minus_{name}"] = {
+            "gap": round(float(d.mean()), 4),
+            "ci_low": round(lo, 4),
+            "ci_high": round(hi, 4),
+        }
     print(json.dumps(res, indent=1), flush=True)
     (OUT / f"catalogue_{args.role}.json").write_text(json.dumps(res, indent=2))
 
