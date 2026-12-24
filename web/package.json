@@ -1,0 +1,13 @@
+{
+  "name": "search-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/parity.test.mjs"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "0.3.0",
+    "onnxruntime-web": "1.31.1"
+  }
+}

@@ -1,0 +1,501 @@
+{
+  "practice": {
+    "loss": "list",
+    "text": "short",
+    "teacher": "big_deberta",
+    "runs": {
+      "big_deberta": {
+        "args": {
+          "name": "big_deberta",
+          "base": "microsoft/deberta-v3-base",
+          "loss": "list",
+          "text": "short",
+          "max_len": 96,
+          "epochs": 2,
+          "lr": 2e-05,
+          "queries_per_step": 4,
+          "teacher": "",
+          "save_fit_scores": true,
+          "seed": 7,
+          "limit": 0
+        },
+        "fit_queries": 18879,
+        "practice_queries": 2000,
+        "practice_ndcg10": [
+          0.5909,
+          0.7893,
+          0.795
+        ],
+        "loss": [
+          2.661,
+          2.6
+        ],
+        "minutes": 57.4
+      },
+      "big_electra": {
+        "args": {
+          "name": "big_electra",
+          "base": "cross-encoder/ms-marco-electra-base",
+          "loss": "list",
+          "text": "short",
+          "max_len": 96,
+          "epochs": 2,
+          "lr": 2e-05,
+          "queries_per_step": 4,
+          "teacher": "",
+          "save_fit_scores": true,
+          "seed": 7,
+          "limit": 0
+        },
+        "fit_queries": 18879,
+        "practice_queries": 2000,
+        "practice_ndcg10": [
+          0.7206,
+          0.7741,
+          0.7787
+        ],
+        "loss": [
+          2.741,
+          2.6151
+        ],
+        "minutes": 35.0
+      },
+      "retriever": {
+        "args": {
+          "name": "retriever",
+          "epochs": 30,
+          "batch": 256,
+          "lr": 5e-05,
+          "seed": 7,
+          "limit": 0
+        },
+        "practice_ndcg10": [
+          0.7026,
+          0.733,
+          0.7379,
+          0.7389,
+          0.7418,
+          0.7429,
+          0.7428
+        ],
+        "minutes": 11.8
+      },
+      "small_list_short": {
+        "args": {
+          "name": "small_list_short",
+          "base": "cross-encoder/ms-marco-MiniLM-L6-v2",
+          "loss": "list",
+          "text": "short",
+          "max_len": 96,
+          "epochs": 4,
+          "lr": 5e-05,
+          "queries_per_step": 32,
+          "teacher": "",
+          "save_fit_scores": false,
+          "seed": 7,
+          "limit": 0
+        },
+        "fit_queries": 18879,
+        "practice_queries": 2000,
+        "practice_ndcg10": [
+          0.714,
+          0.756,
+          0.7624,
+          0.7628,
+          0.7639
+        ],
+        "loss": [
+          2.9449,
+          2.6649,
+          2.641,
+          2.623
+        ],
+        "minutes": 14.0
+      },
+      "small_mse_short": {
+        "args": {
+          "name": "small_mse_short",
+          "base": "cross-encoder/ms-marco-MiniLM-L6-v2",
+          "loss": "mse",
+          "text": "short",
+          "max_len": 96,
+          "epochs": 4,
+          "lr": 5e-05,
+          "queries_per_step": 32,
+          "teacher": "",
+          "save_fit_scores": false,
+          "seed": 7,
+          "limit": 0
+        },
+        "fit_queries": 18879,
+        "practice_queries": 2000,
+        "practice_ndcg10": [
+          0.714,
+          0.7521,
+          0.7609,
+          0.7626,
+          0.7611
+        ],
+        "loss": [
+          0.2091,
+          0.1805,
+          0.1706,
+          0.1628
+        ],
+        "minutes": 13.9
+      },
+      "student": {
+        "args": {
+          "name": "student",
+          "base": "cross-encoder/ms-marco-MiniLM-L6-v2",
+          "loss": "list",
+          "text": "short",
+          "max_len": 96,
+          "epochs": 4,
+          "lr": 5e-05,
+          "queries_per_step": 32,
+          "teacher": "big_deberta",
+          "save_fit_scores": false,
+          "seed": 7,
+          "limit": 0
+        },
+        "fit_queries": 18879,
+        "practice_queries": 2000,
+        "practice_ndcg10": [
+          0.714,
+          0.7587,
+          0.7658,
+          0.7682,
+          0.7686
+        ],
+        "loss": [
+          2.9237,
+          2.6505,
+          2.6333,
+          2.6231
+        ],
+        "minutes": 14.1
+      }
+    }
+  },
+  "practice_full": {
+    "small_list_short": 0.7639,
+    "small_list_full": 0.7728,
+    "small_mse_short": 0.7611,
+    "small_mse_full": 0.7713
+  },
+  "sizes": {
+    "picked": "student_6_layers",
+    "practice_ndcg10": {
+      "student_2_layers": [
+        0.7028,
+        0.7246,
+        0.7286,
+        0.7287,
+        0.731,
+        0.7336,
+        0.7346,
+        0.7345,
+        0.7339
+      ],
+      "student_4_layers": [
+        0.7105,
+        0.7458,
+        0.7569,
+        0.7624,
+        0.7641,
+        0.7647,
+        0.7659,
+        0.7653,
+        0.766
+      ],
+      "student_6_layers": [
+        0.714,
+        0.7569,
+        0.7656,
+        0.7691,
+        0.7709,
+        0.7717,
+        0.7732,
+        0.7716,
+        0.772
+      ],
+      "student_6_layers_seed_8": [
+        0.714,
+        0.7571,
+        0.7673,
+        0.7692,
+        0.7709,
+        0.7705,
+        0.7727,
+        0.7725,
+        0.7722
+      ],
+      "student_6_layers_seed_9": [
+        0.714,
+        0.7558,
+        0.7642,
+        0.7718,
+        0.7727,
+        0.7724,
+        0.7732,
+        0.7727,
+        0.7725
+      ],
+      "student_tiny": [
+        0.7043,
+        0.7193,
+        0.7233,
+        0.726,
+        0.7282,
+        0.7289,
+        0.7275,
+        0.727,
+        0.7266
+      ]
+    }
+  },
+  "shrink": {
+    "practice_ndcg10_shrunk": 0.7723,
+    "megabytes": {
+      "retriever": 23.0,
+      "reranker": 23.1
+    },
+    "practice_ndcg10_full": 0.772,
+    "shrunk_minus_full": {
+      "gap": 0.0003,
+      "ci_low": -0.0015,
+      "ci_high": 0.0022
+    }
+  },
+  "watch": {
+    "alarm_above": 0.25,
+    "normal_searches_available": 928,
+    "normal": {
+      "searches": 300,
+      "ms_middle": 286.7,
+      "ms_slowest_5_percent": 380.3,
+      "psi": {
+        "words": 0.014,
+        "best": 0.039
+      },
+      "look_at_this": false
+    },
+    "other_departments": {
+      "searches": 300,
+      "ms_middle": 270.0,
+      "ms_slowest_5_percent": 336.0,
+      "psi": {
+        "words": 0.004,
+        "best": 2.004
+      },
+      "look_at_this": true
+    },
+    "spanish": {
+      "searches": 300,
+      "ms_middle": 278.8,
+      "ms_slowest_5_percent": 388.6,
+      "psi": {
+        "words": 0.091,
+        "best": 3.544
+      },
+      "look_at_this": true
+    }
+  },
+  "whole_store_practice": {
+    "role": "practice",
+    "products": 1215854,
+    "queries": 2000,
+    "recall": {
+      "keywords": {
+        "at_100": 0.4375,
+        "ci_low": 0.4212,
+        "ci_high": 0.4533,
+        "at_10": 0.2389
+      },
+      "ready_made": {
+        "at_100": 0.4397,
+        "ci_low": 0.4243,
+        "ci_high": 0.454,
+        "at_10": 0.2205
+      },
+      "trained": {
+        "at_100": 0.5227,
+        "ci_low": 0.5066,
+        "ci_high": 0.5383,
+        "at_10": 0.277
+      },
+      "keywords_and_trained": {
+        "at_100": 0.5467,
+        "ci_low": 0.5306,
+        "ci_high": 0.562,
+        "at_10": 0.292
+      }
+    },
+    "embed_minutes": 4.709667400519053,
+    "trained_minus_ready_made": {
+      "gap": 0.083,
+      "ci_low": 0.0717,
+      "ci_high": 0.0935
+    },
+    "trained_minus_keywords": {
+      "gap": 0.0852,
+      "ci_low": 0.0712,
+      "ci_high": 0.0988
+    }
+  },
+  "whole_store": {
+    "role": "closed_test",
+    "products": 1215854,
+    "queries": 4956,
+    "recall": {
+      "keywords": {
+        "at_100": 0.4418,
+        "ci_low": 0.4315,
+        "ci_high": 0.4524,
+        "at_10": 0.2384
+      },
+      "ready_made": {
+        "at_100": 0.4407,
+        "ci_low": 0.4308,
+        "ci_high": 0.4508,
+        "at_10": 0.2191
+      },
+      "trained": {
+        "at_100": 0.5201,
+        "ci_low": 0.5098,
+        "ci_high": 0.5303,
+        "at_10": 0.2772
+      },
+      "keywords_and_trained": {
+        "at_100": 0.5452,
+        "ci_low": 0.5353,
+        "ci_high": 0.5548,
+        "at_10": 0.2888
+      }
+    },
+    "embed_minutes": 4.155694429079691,
+    "trained_minus_ready_made": {
+      "gap": 0.0794,
+      "ci_low": 0.0735,
+      "ci_high": 0.0859
+    },
+    "trained_minus_keywords": {
+      "gap": 0.0783,
+      "ci_low": 0.0697,
+      "ci_high": 0.0867
+    }
+  },
+  "final": {
+    "role": "closed_test",
+    "queries": 4956,
+    "pairs": 100651,
+    "student": "student_6_layers",
+    "teacher": "big_deberta",
+    "lightgbm_settings": {
+      "trees": 1000,
+      "leaves": 31,
+      "practice_ndcg10": 0.725
+    },
+    "table": [
+      {
+        "key": "random",
+        "label": "Random order",
+        "ndcg10": 0.5774,
+        "ci_low": 0.5717,
+        "ci_high": 0.5835
+      },
+      {
+        "key": "bm25",
+        "label": "Keyword match (BM25)",
+        "ndcg10": 0.6943,
+        "ci_low": 0.6885,
+        "ci_high": 0.7001
+      },
+      {
+        "key": "embed",
+        "label": "Ready made embeddings",
+        "ndcg10": 0.7099,
+        "ci_low": 0.7042,
+        "ci_high": 0.7154
+      },
+      {
+        "key": "lgbm",
+        "label": "LightGBM on all signals",
+        "ndcg10": 0.7293,
+        "ci_low": 0.7241,
+        "ci_high": 0.7349
+      },
+      {
+        "key": "shipped",
+        "label": "Small transformer, as shipped",
+        "ndcg10": 0.7751,
+        "ci_low": 0.7694,
+        "ci_high": 0.7804
+      },
+      {
+        "key": "student",
+        "label": "Small transformer, full size file",
+        "ndcg10": 0.7749,
+        "ci_low": 0.7693,
+        "ci_high": 0.7805
+      },
+      {
+        "key": "teacher",
+        "label": "Big transformer (the teacher)",
+        "ndcg10": 0.8013,
+        "ci_low": 0.7959,
+        "ci_high": 0.8063
+      }
+    ],
+    "gaps": {
+      "shipped_minus_lightgbm": {
+        "gap": 0.0457,
+        "ci_low": 0.0406,
+        "ci_high": 0.051
+      },
+      "shipped_minus_keywords": {
+        "gap": 0.0808,
+        "ci_low": 0.0747,
+        "ci_high": 0.0871
+      },
+      "shipped_minus_ready_made": {
+        "gap": 0.0651,
+        "ci_low": 0.0599,
+        "ci_high": 0.0707
+      },
+      "teacher_minus_shipped": {
+        "gap": 0.0263,
+        "ci_low": 0.0223,
+        "ci_high": 0.0301
+      },
+      "shipped_minus_student": {
+        "gap": 0.0001,
+        "ci_low": -0.0009,
+        "ci_high": 0.0012
+      }
+    },
+    "parts": {
+      "all_products_new": {
+        "queries": 899,
+        "shipped": 0.7841,
+        "lightgbm": 0.7444,
+        "gap": {
+          "gap": 0.0397,
+          "ci_low": 0.0273,
+          "ci_high": 0.0515
+        }
+      },
+      "says_not_or_without": {
+        "queries": 412,
+        "shipped": 0.7128,
+        "lightgbm": 0.6444,
+        "gap": {
+          "gap": 0.0684,
+          "ci_low": 0.0508,
+          "ci_high": 0.0855
+        }
+      }
+    }
+  }
+}

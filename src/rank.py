@@ -170,8 +170,13 @@ def train_lgbm(train: pd.DataFrame, features: list[str] | None = None):
     label = train.esci_label.map({"E": 3, "S": 2, "C": 1, "I": 0}).to_numpy()
     groups = train.groupby("query_id", sort=True).size().to_numpy()
     model = lgb.LGBMRanker(
-        objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=31,
-        min_child_samples=20, random_state=SEED, verbose=-1,
+        objective="lambdarank",
+        n_estimators=300,
+        learning_rate=0.05,
+        num_leaves=31,
+        min_child_samples=20,
+        random_state=SEED,
+        verbose=-1,
     )
     model.fit(train[features or FEATURES], label, group=groups)
     return model
@@ -179,8 +184,12 @@ def train_lgbm(train: pd.DataFrame, features: list[str] | None = None):
 
 def failures(test: pd.DataFrame, n: int = 12) -> str:
     q = per_query_ndcg(test, "lgbm").sort_values()
-    lines = ["# Queries the best model ranks worst", "",
-             "Lowest NDCG@10 for the LightGBM ranker on the test queries. Top 3 shown with labels.", ""]
+    lines = [
+        "# Queries the best model ranks worst",
+        "",
+        "Lowest NDCG@10 for the LightGBM ranker on the test queries. Top 3 shown with labels.",
+        "",
+    ]
     for qid in q.index[:n]:
         g = test[test.query_id == qid].sort_values("lgbm", ascending=False)
         lines.append(f"## {g['query'].iloc[0]!r} (NDCG@10 {q[qid]:.2f})")
@@ -209,8 +218,14 @@ def main() -> None:
     model = train_lgbm(train)
     test["lgbm"] = model.predict(test[FEATURES])
 
-    res = {"n_train_queries": int(train.query_id.nunique()), "n_test_queries": int(test.query_id.nunique()),
-           "n_test_pairs": len(test), "gains": GAIN, "k": 10, "models": {}}
+    res = {
+        "n_train_queries": int(train.query_id.nunique()),
+        "n_test_queries": int(test.query_id.nunique()),
+        "n_test_pairs": len(test),
+        "gains": GAIN,
+        "k": 10,
+        "models": {},
+    }
     per = {}
     for m in ["random", "bm25", "embed", "lgbm"]:
         per[m] = per_query_ndcg(test, m)
@@ -225,8 +240,11 @@ def main() -> None:
     lo, hi = bootstrap(d) if len(d) else (float("nan"), float("nan"))
     res["negation_fix"] = {
         "n_negation_queries": len(d),
-        "ndcg10_before": round(float(nb.mean()), 4), "ndcg10_after": round(float(nn.mean()), 4),
-        "gap": round(float(d.mean()), 4) if len(d) else None, "ci_low": round(lo, 4), "ci_high": round(hi, 4),
+        "ndcg10_before": round(float(nb.mean()), 4),
+        "ndcg10_after": round(float(nn.mean()), 4),
+        "gap": round(float(d.mean()), 4) if len(d) else None,
+        "ci_low": round(lo, 4),
+        "ci_high": round(hi, 4),
         "all_queries_before": round(float(per_query_ndcg(test, "lgbm_base").mean()), 4),
     }
     imp = dict(zip(FEATURES, model.booster_.feature_importance("gain").round(1).tolist()))

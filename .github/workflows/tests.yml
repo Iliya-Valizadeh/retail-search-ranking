@@ -1,13 +1,54 @@
 name: tests
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
 jobs:
-  test:
+  python:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - run: pip install pandas pyarrow numpy lightgbm scikit-learn rank-bm25 pytest ruff
-      - run: ruff check src tests
+          python-version: "3.12"
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q pandas pyarrow numpy lightgbm scikit-learn rank-bm25 transformers pytest httpx ruff -r service/requirements.txt
+      - run: ruff check .
       - run: pytest -q tests
+
+  browser_matches_python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/get_assets.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+        working-directory: web
+      - run: npm test
+        working-directory: web
+
+  service_under_load:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/get_assets.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: docker build -q -f service/Dockerfile -t search .
+      - run: docker run -d --name search -p 8000:8000 search
+      - name: Wait until it is healthy
+        run: timeout 60 sh -c 'until curl -fs localhost:8000/health; do sleep 1; done'
+      - run: pip install -q numpy
+      - name: Four people search at once. Fails if the slowest 5 percent take over a second
+        run: python service/load_test.py http://localhost:8000 --people 4 --searches 200 --limit-ms 1000 --save load.json
+      - run: curl -s localhost:8000/metrics
+      - uses: actions/upload-artifact@v4
+        with:
+          name: load-test
+          path: load.json

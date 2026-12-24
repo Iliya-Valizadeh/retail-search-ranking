@@ -1,0 +1,21 @@
+name: check the live page
+# Every day: does the public page still load, find the right products and answer in time?
+# A failed run sends an email, so a broken page is noticed before a visitor finds it.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 12 * * *"
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts && npm install -g playwright@1.55.0 && npx playwright install --with-deps chromium
+        working-directory: web
+      - run: node test/live.mjs https://iliya-valizadeh.github.io/retail-search-ranking/
+        working-directory: web

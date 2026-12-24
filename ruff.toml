@@ -1,1 +1,6 @@
 line-length = 120
+src = ["src", "service", "training"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B905"]

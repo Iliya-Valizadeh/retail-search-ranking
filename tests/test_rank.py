@@ -23,14 +23,16 @@ def test_ndcg_matches_hand_calculation():
 
 
 def _toy():
-    return pd.DataFrame({
-        "query_id": [1, 1, 1, 2, 2],
-        "query": ["red drill 20v", "red drill 20v", "red drill 20v", "oak shelf", "oak shelf"],
-        "product_id": ["a", "b", "c", "d", "e"],
-        "product_title": ["DeWalt 20V red drill", "Blue hammer", "Drill bit set", "Oak wall shelf", "Pine box"],
-        "product_brand": ["DeWalt", "Stanley", "", "", "Acme"],
-        "esci_label": ["E", "I", "C", "E", "I"],
-    }).assign(gain=lambda d: d.esci_label.map(rank.GAIN))
+    return pd.DataFrame(
+        {
+            "query_id": [1, 1, 1, 2, 2],
+            "query": ["red drill 20v", "red drill 20v", "red drill 20v", "oak shelf", "oak shelf"],
+            "product_id": ["a", "b", "c", "d", "e"],
+            "product_title": ["DeWalt 20V red drill", "Blue hammer", "Drill bit set", "Oak wall shelf", "Pine box"],
+            "product_brand": ["DeWalt", "Stanley", "", "", "Acme"],
+            "esci_label": ["E", "I", "C", "E", "I"],
+        }
+    ).assign(gain=lambda d: d.esci_label.map(rank.GAIN))
 
 
 def test_text_features():
@@ -70,8 +72,15 @@ def test_lgbm_learns_a_clear_signal():
         for p in range(10):
             lab = rng.choice(list("ESCI"))
             good = {"E": 3, "S": 2, "C": 1, "I": 0}[lab]
-            rows.append({"query_id": q, "product_id": f"{q}-{p}", "esci_label": lab,
-                         **{f: rng.random() for f in rank.FEATURES}, "bm25": good + rng.random()})
+            rows.append(
+                {
+                    "query_id": q,
+                    "product_id": f"{q}-{p}",
+                    "esci_label": lab,
+                    **{f: rng.random() for f in rank.FEATURES},
+                    "bm25": good + rng.random(),
+                }
+            )
     df = pd.DataFrame(rows).assign(gain=lambda d: d.esci_label.map(rank.GAIN))
     m = rank.train_lgbm(df)
     df["lgbm"] = m.predict(df[rank.FEATURES])
@@ -85,8 +94,13 @@ def test_negated_words():
 
 
 def test_negation_feature_flags_excluded_word():
-    df = pd.DataFrame({"query": ["laptop not chromebook"] * 2, "product_title": ["Acer Chromebook 14", "Dell laptop 15"],
-                       "product_brand": ["", ""]})
+    df = pd.DataFrame(
+        {
+            "query": ["laptop not chromebook"] * 2,
+            "product_title": ["Acer Chromebook 14", "Dell laptop 15"],
+            "product_brand": ["", ""],
+        }
+    )
     f = rank.text_features(df)
     assert f.negated_word_in_title.tolist() == [1, 0]
 
