@@ -57,6 +57,7 @@ onmessage = async ({ data }) => {
       postMessage({ type: "similar", of: card(data.id), items: engine.similar(data.id).map(card) });
       return;
     }
+    if (!keywords) return; // the page asks again once the products are here
     postMessage({ type: "keyword-results", turn: data.turn, items: keywords.search(data.query, 10).map(card) });
     if (!engine) return;
     const start = performance.now();

@@ -26,8 +26,8 @@ for (const [query, want] of searches) {
   await page.fill("#query", query);
   await page.evaluate(() => { document.getElementById("time").textContent = ""; });
   await page.press("#query", "Enter");
-  await page.waitForFunction(() => /ms on your device/.test(document.getElementById("time").textContent), null, { timeout: 60000 });
-  const ms = Number((await page.textContent("#time")).match(/in (\d+) ms/)[1]);
+  await page.waitForFunction(() => /seconds on your device/.test(document.getElementById("time").textContent), null, { timeout: 60000 });
+  const ms = 1000 * Number((await page.textContent("#time")).match(/in ([\d.]+) seconds/)[1]);
   const top = await page.locator("#trained li span").allTextContents();
   const good = top.slice(0, 5).filter((t) => want.test(t)).length;
   times.push(ms);

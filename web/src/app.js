@@ -25,6 +25,7 @@ function show(list, items) {
 function search(query) {
   if (!query.trim()) return;
   $("query").value = query;
+  history.replaceState(null, "", `?q=${encodeURIComponent(query.trim())}`); // so the link can be shared
   $("results").hidden = false;
   $("similar").hidden = true;
   $("trained").classList.toggle("waiting", true);
@@ -34,7 +35,10 @@ function search(query) {
 
 worker.onmessage = ({ data }) => {
   if (data.type === "progress") $("bar").value = data.share;
-  if (data.type === "keywords-ready") $("count").textContent = data.count.toLocaleString("en-CA");
+  if (data.type === "keywords-ready") {
+    $("count").textContent = data.count.toLocaleString("en-CA");
+    if ($("query").value.trim()) search($("query").value);
+  }
   if (data.type === "ready") {
     ready = true;
     $("loading").hidden = true;
@@ -51,8 +55,9 @@ worker.onmessage = ({ data }) => {
     $("trained").classList.remove("waiting");
     times.push(data.ms);
     const middle = [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)];
-    $("time").textContent = `Found and ranked in ${Math.round(data.ms)} ms on your device.` +
-      (times.length > 2 ? ` Your middle time over ${times.length} searches is ${Math.round(middle)} ms.` : "");
+    const seconds = (ms) => `${(ms / 1000).toFixed(1)} seconds`;
+    $("time").textContent = `Found and ranked in ${seconds(data.ms)} on your device.` +
+      (times.length > 2 ? ` Your middle time over ${times.length} searches is ${seconds(middle)}.` : "");
   }
   if (data.type === "similar") {
     $("similar").hidden = false;
@@ -65,3 +70,6 @@ worker.onerror = () => { $("status").textContent = "This browser could not start
 
 $("form").addEventListener("submit", (e) => { e.preventDefault(); search($("query").value); });
 document.querySelectorAll("[data-query]").forEach((b) => b.addEventListener("click", () => search(b.dataset.query)));
+
+const asked = new URLSearchParams(location.search).get("q");
+if (asked) search(asked.slice(0, 200));
